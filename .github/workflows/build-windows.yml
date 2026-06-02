@@ -1,0 +1,64 @@
+name: Build Windows plugin
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout RNP source
+        uses: actions/checkout@v4
+
+      - name: Clone OBS plugin template
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/obsproject/obs-plugintemplate.git template
+
+      - name: Overlay RNP files onto template
+        shell: pwsh
+        run: |
+          Copy-Item -Force CMakeLists.txt template\CMakeLists.txt
+          Copy-Item -Force buildspec.json template\buildspec.json
+          Remove-Item -Recurse -Force template\src
+          Copy-Item -Recurse -Force src template\src
+          Remove-Item -Recurse -Force template\data\locale
+          New-Item -ItemType Directory -Force template\data\locale | Out-Null
+          Copy-Item -Recurse -Force data\locale\* template\data\locale\
+
+      - name: Configure
+        shell: pwsh
+        working-directory: template
+        run: |
+          cmake --preset windows-ci-x64
+
+      - name: Build
+        shell: pwsh
+        working-directory: template
+        run: |
+          cmake --build --preset windows-ci-x64
+
+      - name: Make OBS install zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dll = Get-ChildItem -Path template -Recurse -Filter "rnp-by-dobidik.dll" | Select-Object -First 1
+          if (-not $dll) { throw "rnp-by-dobidik.dll was not found after build" }
+
+          New-Item -ItemType Directory -Force package\obs-plugins\64bit | Out-Null
+          New-Item -ItemType Directory -Force package\data\obs-plugins\rnp-by-dobidik\locale | Out-Null
+
+          Copy-Item $dll.FullName package\obs-plugins\64bit\rnp-by-dobidik.dll
+          Copy-Item data\locale\*.ini package\data\obs-plugins\rnp-by-dobidik\locale\
+
+          Compress-Archive -Path package\* -DestinationPath rnp-by-dobidik-obs-plugin-windows-x64.zip -Force
+
+      - name: Upload OBS plugin zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: rnp-by-dobidik-obs-plugin-windows-x64
+          path: rnp-by-dobidik-obs-plugin-windows-x64.zip

@@ -1,0 +1,191 @@
+RNP by dobidik — инструкция с нуля
+===================================
+
+Цель:
+Собрать настоящий OBS-плагин, который добавляет источник "RNP by dobidik".
+Источник показывает только название игры из RetroArch.
+
+ВАЖНО:
+Этот архив — НЕ готовый плагин для OBS.
+Это исходники. Готовый .dll соберёт GitHub Actions.
+
+------------------------------------------------------------
+ЧАСТЬ 1. ПОДГОТОВКА НА GITHUB
+------------------------------------------------------------
+
+1. Открой GitHub.
+
+2. Создай новый репозиторий:
+
+   rnp-by-dobidik
+
+3. Выбери Public или Private — как хочешь.
+
+4. НЕ ставь галочки:
+   - Add README
+   - Add .gitignore
+   - Choose a license
+
+Репозиторий должен быть пустым.
+
+------------------------------------------------------------
+ЧАСТЬ 2. ПОДГОТОВКА ПАПКИ НА КОМПЬЮТЕРЕ
+------------------------------------------------------------
+
+1. Распакуй этот архив в удобную папку, например:
+
+   C:\Users\dobid\Downloads\rnp-by-dobidik-fresh
+
+2. Открой PowerShell в этой папке.
+
+Самый простой способ:
+- открой папку в Проводнике;
+- кликни в адресную строку;
+- напиши powershell;
+- нажми Enter.
+
+В PowerShell строка должна быть примерно:
+
+   PS C:\Users\dobid\Downloads\rnp-by-dobidik-fresh>
+
+------------------------------------------------------------
+ЧАСТЬ 3. ОТПРАВКА ИСХОДНИКОВ НА GITHUB
+------------------------------------------------------------
+
+Введи команды по очереди:
+
+   git init
+   git config user.name "dobidik1"
+   git config user.email "dobidik1@gmail.com"
+   git add .
+   git commit -m "Initial RNP by dobidik plugin"
+   git branch -M main
+   git remote add origin https://github.com/dobidik1/rnp-by-dobidik.git
+   git push -u origin main
+
+Если GitHub откроет браузер и попросит авторизацию — подтверди.
+
+Если команда remote add origin скажет, что origin уже существует, введи:
+
+   git remote set-url origin https://github.com/dobidik1/rnp-by-dobidik.git
+   git push -u origin main
+
+------------------------------------------------------------
+ЧАСТЬ 4. СБОРКА НА GITHUB ACTIONS
+------------------------------------------------------------
+
+1. Открой страницу репозитория:
+
+   https://github.com/dobidik1/rnp-by-dobidik
+
+2. Открой вкладку Actions.
+
+3. Если GitHub спросит, доверяешь ли ты workflow, нажми подтверждение.
+
+4. Дождись workflow:
+
+   Build Windows plugin
+
+5. Если он зелёный — открой его и скачай Artifact:
+
+   rnp-by-dobidik-obs-plugin-windows-x64
+
+Внутри будет файл:
+
+   rnp-by-dobidik-obs-plugin-windows-x64.zip
+
+Это уже готовый архив для установки в OBS.
+
+------------------------------------------------------------
+ЧАСТЬ 5. УСТАНОВКА ГОТОВОГО ПЛАГИНА В OBS
+------------------------------------------------------------
+
+1. Закрой OBS полностью.
+
+2. Распакуй готовый архив:
+
+   rnp-by-dobidik-obs-plugin-windows-x64.zip
+
+Внутри должны быть две папки:
+
+   obs-plugins
+   data
+
+3. Скопируй эти две папки в папку OBS:
+
+   C:\Program Files\obs-studio\
+
+Windows спросит замену/права администратора — соглашайся.
+
+В итоге должны появиться файлы:
+
+   C:\Program Files\obs-studio\obs-plugins\64bit\rnp-by-dobidik.dll
+   C:\Program Files\obs-studio\data\obs-plugins\rnp-by-dobidik\locale\en-US.ini
+   C:\Program Files\obs-studio\data\obs-plugins\rnp-by-dobidik\locale\ru-RU.ini
+
+4. Запусти OBS.
+
+5. В сцене нажми:
+
+   Sources → + → RNP by dobidik
+
+------------------------------------------------------------
+ЧАСТЬ 6. НАСТРОЙКА ИСТОЧНИКА В OBS
+------------------------------------------------------------
+
+В свойствах источника укажи:
+
+1. Адрес RetroArch:
+
+   127.0.0.1:55355
+
+2. Папка playlists RetroArch:
+
+   C:\RetroArch\playlists
+
+или другой реальный путь, где у тебя лежат .lpl-файлы.
+
+3. Шрифт:
+
+   Выбери нужный шрифт, размер, стиль.
+
+Источник будет показывать только название игры, например:
+
+   Super Mario World
+
+Если игра не запущена или RetroArch не отвечает — источник будет пустым.
+
+------------------------------------------------------------
+ЧАСТЬ 7. НАСТРОЙКА RETROARCH
+------------------------------------------------------------
+
+В RetroArch включи Network Commands:
+
+   Settings → Network → Network Commands → ON
+
+Или в retroarch.cfg:
+
+   network_cmd_enable = "true"
+   network_cmd_port = "55355"
+
+После изменения лучше перезапустить RetroArch.
+
+------------------------------------------------------------
+ЕСЛИ ЧТО-ТО ПОШЛО НЕ ТАК
+------------------------------------------------------------
+
+Если GitHub Actions красный:
+- открой красную сборку;
+- открой упавший шаг;
+- пришли скрин последних красных строк.
+
+Если в OBS нет источника "RNP by dobidik":
+- проверь, что DLL лежит в obs-plugins\64bit;
+- открой OBS → Help → Log Files → View Current Log;
+- найди строки с rnp или dobidik.
+
+Если источник есть, но пустой:
+- проверь, включены ли Network Commands в RetroArch;
+- проверь адрес 127.0.0.1:55355;
+- проверь путь к playlists;
+- запусти игру в RetroArch.
